@@ -49,8 +49,8 @@ async def run() -> int:
     if "safety checker" not in message.lower():
         print(f"FAIL: refusal message doesn't mention the safety checker: {message}")
         return 1
-    if "SAFETY_CHECKER=disabled" not in message:
-        print(f"FAIL: refusal message doesn't document the opt-out: {message}")
+    if "SAFETY_CHECKER" in message:
+        print(f"FAIL: refusal message suggests the checker is configurable: {message}")
         return 1
 
     print(f"OK: refused as expected: {message}")

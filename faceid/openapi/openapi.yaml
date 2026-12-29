@@ -18,8 +18,7 @@ info:
 
     Every generated image is checked by an NSFW safety filter (see faceid/src/lib/safety.py)
     before being stored; a flagged image fails the job with error_code=content_policy_violation,
-    and GET .../result returns 400 with that same code. Set SAFETY_CHECKER=disabled
-    to turn this off.
+    and GET .../result returns 400 with that same code.
 
 
     The same `generate_image` tool is also reachable as an MCP server over Streamable

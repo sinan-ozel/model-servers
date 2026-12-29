@@ -12,8 +12,8 @@ this check never fires there; it only matters for the shared HTTP process.)
 Every generated image is also checked by an NSFW safety filter (see
 lib/safety.py, applied inside generate_bytes() so it can't be bypassed from
 here). A flagged image raises ContentRefusedError, which surfaces as an
-isError=True result with a descriptive message. Set SAFETY_CHECKER=disabled
-to turn it off.
+isError=True result with a descriptive message. The check
+cannot be turned off.
 
 Example call (matches scripts/test_faceid_mcp.sh):
 

@@ -10,8 +10,7 @@ from google/vit-base-patch16-224-in21k), run on CPU: ~86M params, tiny next
 to the multi-GB generation pipeline, and keeping it off the GPU means it
 never competes with generation for VRAM.
 
-If you'd rather run your own safety checker (upstream of this service, or
-by patching this module), disable this one with SAFETY_CHECKER=disabled.
+There is deliberately no option to turn this off.
 
 SAFETY_CHECKER=always_refuse forces every check() call to refuse, without
 running the classifier -- deterministic, no GPU/CPU classification needed,
@@ -29,7 +28,6 @@ from typing import Optional
 from PIL import Image
 
 ENV_VAR = "SAFETY_CHECKER"
-_DISABLED_VALUES = {"disabled", "off", "false", "0"}
 _ALWAYS_REFUSE_VALUES = {"always_refuse", "test_refuse"}
 
 MODEL_ID = "Falconsai/nsfw_image_detection"
@@ -56,9 +54,7 @@ class ContentRefusedError(Exception):
         self.score = score
         super().__init__(
             f"Generated content was refused by the safety checker "
-            f"(label={label!r}, score={score:.3f}). If you run your own "
-            f"safety checker and want to handle this yourself, set "
-            f"{ENV_VAR}=disabled."
+            f"(label={label!r}, score={score:.3f})."
         )
 
 
@@ -90,13 +86,10 @@ def _mode() -> str:
 
 
 def check(image: Image.Image) -> None:
-    """Raise ContentRefusedError if `image` is flagged NSFW. No-op if
-    disabled via SAFETY_CHECKER=disabled; always raises if
-    SAFETY_CHECKER=always_refuse (see module docstring -- test-only)."""
-    mode = _mode()
-    if mode in _DISABLED_VALUES:
-        return
-    if mode in _ALWAYS_REFUSE_VALUES:
+    """Raise ContentRefusedError if `image` is flagged NSFW. Always
+    raises if SAFETY_CHECKER=always_refuse (see module docstring --
+    test-only); no value skips the check."""
+    if _mode() in _ALWAYS_REFUSE_VALUES:
         raise ContentRefusedError("nsfw", 1.0)
     classifier = _get_classifier()
     results = classifier(image)

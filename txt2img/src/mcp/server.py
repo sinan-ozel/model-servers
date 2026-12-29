@@ -13,7 +13,7 @@ lib/safety.py, applied inside generate_bytes() so it can't be bypassed from
 here). A flagged image raises ContentRefusedError, which surfaces as an
 isError=True result with a descriptive message -- MCP has no dedicated
 error-code system, so this is the same isError-plus-text mechanism as the
-busy-queue refusal above. Set SAFETY_CHECKER=disabled to turn it off.
+busy-queue refusal above. The check cannot be turned off.
 
 Example call (matches scripts/test_txt2img_mcp.sh):
 

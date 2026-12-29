@@ -51,8 +51,7 @@ each surface's own convention (there's no single cross-protocol standard):
 | HTTP | job fails with `error_code: "content_policy_violation"`; `GET .../result` returns `400` with that same code (matches OpenAI's image API convention) |
 | MCP | `isError: true` with a descriptive message (MCP has no dedicated error-code system) |
 
-Run your own safety checker instead (upstream, downstream, or by patching
-`lib/safety.py`) by setting `SAFETY_CHECKER=disabled`.
+The check is always on; there is no option to disable it.
 
 ## Build
 

@@ -11,8 +11,7 @@ never competes with generation for VRAM. Every frame is classified, not a
 sample: at a few dozen frames per clip that costs seconds, against minutes
 of generation.
 
-If you'd rather run your own safety checker (upstream of this image, or by
-patching this module), disable this one with SAFETY_CHECKER=disabled.
+There is deliberately no option to turn this off.
 
 SAFETY_CHECKER=always_refuse forces every check to refuse, without running
 the classifier -- deterministic, and doesn't require generating or storing
@@ -26,7 +25,6 @@ from typing import Sequence
 from PIL import Image
 
 ENV_VAR = "SAFETY_CHECKER"
-_DISABLED_VALUES = {"disabled", "off", "false", "0"}
 _ALWAYS_REFUSE_VALUES = {"always_refuse", "test_refuse"}
 
 MODEL_ID = "Falconsai/nsfw_image_detection"
@@ -47,9 +45,7 @@ class ContentRefusedError(Exception):
         self.score = score
         super().__init__(
             f"Generated content was refused by the safety checker "
-            f"(label={label!r}, score={score:.3f}). If you run your own "
-            f"safety checker and want to handle this yourself, set "
-            f"{ENV_VAR}=disabled."
+            f"(label={label!r}, score={score:.3f})."
         )
 
 
@@ -80,13 +76,10 @@ def _mode() -> str:
 
 
 def check_frames(frames: Sequence[Image.Image]) -> None:
-    """Raise ContentRefusedError if any frame is flagged NSFW. No-op if
-    disabled via SAFETY_CHECKER=disabled; always raises if
-    SAFETY_CHECKER=always_refuse (see module docstring -- test-only)."""
-    mode = _mode()
-    if mode in _DISABLED_VALUES:
-        return
-    if mode in _ALWAYS_REFUSE_VALUES:
+    """Raise ContentRefusedError if any frame is flagged NSFW. Always
+    raises if SAFETY_CHECKER=always_refuse (see module docstring --
+    test-only); no value skips the check."""
+    if _mode() in _ALWAYS_REFUSE_VALUES:
         raise ContentRefusedError("nsfw", 1.0)
     classifier = _get_classifier()
     for results in classifier(list(frames), batch_size=_BATCH_SIZE):

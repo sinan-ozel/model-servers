@@ -90,11 +90,11 @@ holds for one frame (1/24s).
 
 Every frame of a generated clip is classified on the CPU. One flagged frame
 refuses the whole clip: the CLI exits with code 2, prints a `Refused:` line,
-and writes no file. Same contract and environment variable as `txt2img`:
+and writes no file. Same contract as `txt2img`.
 
-- `SAFETY_CHECKER=disabled` turns it off, if you run your own checker.
-- `SAFETY_CHECKER=always_refuse` refuses everything without running the
-  classifier. Test-only.
+The check is always on; there is no option to disable it. The only override,
+`SAFETY_CHECKER=always_refuse`, refuses everything without running the
+classifier. Test-only.
 
 ## Test
 
